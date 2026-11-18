@@ -47,6 +47,24 @@ tr.sel td{background:#efe2d3;font-weight:700}
 .small{font-size:12px;color:#5b6a60;margin-top:22px}
 @media(max-width:420px){.grid{grid-template-columns:1fr}.six{grid-template-columns:1fr 1fr}}
 </style>
+<!-- Feierabendamt: Cloudflare Web Analytics (optional).
+     1. In Cloudflare Web Analytics eine Website für feierabendamt.github.io anlegen.
+     2. Cloudflare-Token ist bereits eingetragen.
+     3. Vor Aktivierung Datenschutzinformation und Rechtsgrundlage prüfen.
+     Ohne echten Token wird KEIN Analytics-Skript geladen.
+     Keine Beträge, Eingaben oder Unterhaltsdaten werden an Analytics gesendet. -->
+<script>
+window.FEIERABENDAMT_ANALYTICS_TOKEN = "6a74ba9e48cb4c23b34aa12b9939107f";
+(function () {
+  var token = window.FEIERABENDAMT_ANALYTICS_TOKEN;
+  if (!/^[a-f0-9]{32}$/i.test(token)) return;
+  var script = document.createElement("script");
+  script.defer = true;
+  script.src = "https://static.cloudflareinsights.com/beacon.min.js";
+  script.setAttribute("data-cf-beacon", JSON.stringify({token:token, spa:false}));
+  document.head.appendChild(script);
+})();
+</script>
 </head>
 <body>
 <main class="wrap">
@@ -101,7 +119,7 @@ tr.sel td{background:#efe2d3;font-weight:700}
 <a class="btn pri" href="https://feierabendamtshop.etsy.com/listing/4613584081" target="_blank" rel="noopener noreferrer">Finanzplaner für Alleinerziehende ansehen, 19,90 €</a>
 </div>
 
-<p class="small">Feierabendamt. Vereinfachte Demo mit fiktiven Werten, keine Finanz- oder Rechtsberatung. Der Rechner ermittelt keine rechtlich durchsetzbaren Unterhaltsansprüche. Deine Eingaben werden nur lokal in diesem geöffneten Browserfenster verarbeitet und nicht an uns übertragen.</p>
+<p class="small">Feierabendamt. Vereinfachte Demo mit fiktiven Werten, keine Finanz- oder Rechtsberatung. Der Rechner ermittelt keine rechtlich durchsetzbaren Unterhaltsansprüche. Deine Eingaben werden nur lokal in diesem geöffneten Browserfenster verarbeitet und nicht an uns übertragen. Bei aktivierter Reichweitenmessung können Seitenaufrufe und Klicks auf den Etsy-Link durch Cloudflare Web Analytics statistisch erfasst werden, nicht jedoch deine eingegebenen Finanzbeträge.</p>
 </main>
 
 <script>
@@ -147,6 +165,16 @@ document.getElementById("reset").addEventListener("click",function(){
   ids.forEach(function(i){el[i].value=DEF[i]});
   recEls.forEach(function(e,i){e.value=REC[i]});cur=0;update();
 });
+// Misst nur einen Klick auf den externen Kaufbutton, niemals Formulareingaben.
+// Das Ereignis wird erst gesendet, wenn Cloudflare Analytics aktiv geladen wurde.
+var etsyButton = document.querySelector('a[href*="feierabendamtshop.etsy.com/listing/"]');
+if (etsyButton) {
+  etsyButton.addEventListener("click", function () {
+    if (window.cloudflareinsights && typeof window.cloudflareinsights.track === "function") {
+      window.cloudflareinsights.track("Etsy-Kaufbutton-Klick");
+    }
+  });
+}
 update();
 </script>
 </body>
